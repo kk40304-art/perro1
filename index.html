@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Perros Chinesisch-Spiel</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,'Noto Sans TC',sans-serif;color:#fff;min-height:100vh;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.7)),url('https://images.unsplash.com/photo-1516900557549-41557d405adf?auto=format&fit=crop&w=1800&q=80');background-size:cover;background-position:center;background-attachment:fixed} .screen{display:none;min-height:100vh;padding:28px}.active{display:flex;flex-direction:column;align-items:center;justify-content:center}.card{width:min(1000px,94vw);background:rgba(0,0,0,.72);border:2px solid rgba(255,255,255,.2);border-radius:28px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.45);backdrop-filter:blur(5px)} h1{font-size:clamp(34px,6vw,76px);margin:0 0 14px;text-align:center}.subtitle{text-align:center;font-size:22px;opacity:.92;margin-bottom:25px}.btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.btn{border:0;border-radius:18px;padding:16px 24px;font-size:20px;font-weight:800;cursor:pointer;background:#ffd54a;color:#222;box-shadow:0 7px 0 #b58900}.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:0 3px 0 #b58900}.topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:18px;font-size:18px}.pill{background:rgba(255,255,255,.16);padding:10px 14px;border-radius:999px}.hanzi{font-size:68px;font-weight:900;text-align:center;line-height:1.1}.pinyin{font-size:30px;text-align:center;margin:8px 0 26px;color:#ffe082}.choices{display:grid;grid-template-columns:repeat(2,minmax(160px,1fr));gap:16px}.choice{padding:18px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.13);color:#fff;font-size:22px;cursor:pointer}.choice.correct{background:#178b45}.choice.wrong{background:#b71c1c}.feedback{text-align:center;font-size:22px;min-height:30px;margin-top:16px}.question{font-size:26px;text-align:center;margin:8px 0 18px}.de{color:#ffe082;font-weight:800}.dropzone{min-height:76px;border:3px dashed rgba(255,255,255,.55);border-radius:18px;padding:12px;margin:16px 0;background:rgba(0,0,0,.28);display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.dropzone.correct{border:5px solid #17a34a;background:rgba(23,163,74,.22)}.dropzone.wrong{border:5px solid #e53935;background:rgba(229,57,53,.22)}.bank{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}.tile{padding:13px 18px;background:#fff;color:#111;border-radius:14px;font-size:24px;font-weight:800;cursor:grab;user-select:none}.tile small{display:block;font-size:13px;color:#555;text-align:center;font-weight:500}.ghost{opacity:.35}.answer-preview{text-align:center;font-size:24px;color:#ffe082;min-height:34px}.cnline{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:flex-start}.cnword{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;margin:2px 3px}.cnword .hz{font-size:28px;font-weight:900;color:#fff}.cnword .py{font-size:14px;color:#ffe082;font-weight:600;margin-top:3px}.answer-preview .cnword .hz{font-size:24px;color:#ffe082}.answer-preview .cnword .py{font-size:13px;color:#fff}.feedback .cnword .hz{font-size:26px}.feedback .cnword .py{font-size:13px}.progress{height:14px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;width:0;background:#ffd54a;transition:.25s}.result{text-align:center}.score{font-size:76px;color:#ffd54a;font-weight:900}.mini{font-size:17px;opacity:.85;text-align:center;margin-top:10px}.hidden{display:none!important}@media(max-width:650px){.choices{grid-template-columns:1fr}.hanzi{font-size:54px}.card{padding:20px}.tile{font-size:20px}}
+</style>
+</head>
+<body>
+<section id="cover" class="screen active">
+  <div class="card">
+    <h1>Willkommen, Perro!</h1>
+    <p class="subtitle">Chinesisch-Wortspiel · Restaurant, Zeit und Grammatik</p>
+    <div class="btns">
+      <button class="btn" onclick="startGame('all')">Alles machen</button>
+      <button class="btn" onclick="startGame('vocab')">Nur Wortschatz</button>
+      <button class="btn" onclick="startGame('grammar')">Nur Grammatik</button>
+    </div>
+    <p class="mini">Egal welchen Modus du wählst: Am Ende bekommst du eine Punktzahl von 100.</p>
+  </div>
+</section>
+<section id="game" class="screen">
+  <div class="card">
+    <div class="topbar"><div class="pill" id="stageName">Level</div><div class="pill" id="countText">1/10</div><div class="pill">Punkte: <span id="scoreText">0</span></div></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div id="vocabBox">
+      <div class="hanzi" id="hanzi"></div><div class="pinyin" id="pinyin"></div><div class="choices" id="choices"></div>
+    </div>
+    <div id="grammarBox" class="hidden">
+      <div class="question"><span class="de" id="deSentence"></span><br>Ziehe die chinesischen Wörter in die richtige Reihenfolge.</div>
+      <div class="dropzone" id="dropzone"></div><div class="answer-preview" id="preview"></div><div class="bank" id="bank"></div>
+      <div class="btns" style="margin-top:18px"><button class="btn" onclick="checkGrammar()">Antwort prüfen</button><button class="btn" onclick="resetTiles()">Zurücksetzen</button></div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Nächste Frage</button></div>
+  </div>
+</section>
+<section id="end" class="screen">
+  <div class="card result"><h1>Fertig!</h1><div class="score" id="finalScore">0/100</div><p class="subtitle" id="finalMsg"></p><div class="btns"><button class="btn" onclick="location.reload()">Nochmal spielen</button></div></div>
+</section>
+<script>
+const vocab=[
+ {h:'附近',p:'fùjìn',de:'in der Nähe'}, {h:'門口',p:'ménkǒu',de:'Eingang'}, {h:'見面',p:'jiànmiàn',de:'sich treffen'}, {h:'間',p:'jiān',de:'Zähleinheitswort für Restaurant/Gebäude'}, {h:'碗',p:'wǎn',de:'Schüssel'}, {h:'百',p:'bǎi',de:'hundert'}, {h:'貴',p:'guì',de:'teuer'}, {h:'便宜',p:'piányi',de:'billig/günstig'}, {h:'餐廳',p:'cāntīng',de:'Restaurant'}, {h:'晚飯',p:'wǎnfàn',de:'Abendessen'}, {h:'牛肉麵',p:'niúròumiàn',de:'Rindfleischnudeln'}, {h:'紅茶',p:'hóngchá',de:'schwarzer Tee'}, {h:'酸辣湯',p:'suānlà tāng',de:'sauer-scharfe Suppe'}, {h:'餃子',p:'jiǎozi',de:'Teigtaschen'}, {h:'老闆',p:'lǎobǎn',de:'Chef/Besitzer'}, {h:'肚子餓',p:'dùzi è',de:'hungrig sein'}, {h:'點餐',p:'diǎncān',de:'Essen bestellen'}, {h:'現在',p:'xiànzài',de:'jetzt'}, {h:'晚上',p:'wǎnshang',de:'Abend'}, {h:'時間',p:'shíjiān',de:'Zeit'}
+];
+const grammar1=[
+ ['Ich esse mit Perro.',['我','跟','Perro','吃飯']], ['Ich lerne mit dem Lehrer Chinesisch.',['我','跟','老師','學中文']], ['Ich gehe mit Xiaomei ins Restaurant.',['我','跟','小美','去餐廳']], ['Ich trinke mit Xiaoming Tee.',['我','跟','小明','喝茶']], ['Ich esse mit meinem Freund Nudeln.',['我','跟','朋友','吃麵']], ['Ich treffe mich mit Dazhong.',['我','跟','大中','見面']], ['Ich esse mit Mama Abendessen.',['我','跟','媽媽','吃晚飯']], ['Ich gehe mit Papa nach Hause.',['我','跟','爸爸','回家']], ['Ich lese mit meinem Freund.',['我','跟','朋友','讀書']], ['Ich mache mit Xiaoming Sport.',['我','跟','小明','運動']], ['Ich esse mit dem Chef Teigtaschen.',['我','跟','老闆','吃餃子']], ['Ich trinke mit Perro Wasser.',['我','跟','Perro','喝水']], ['Ich bestelle mit meinem Freund Essen.',['我','跟','朋友','點餐']], ['Ich gehe mit dem Lehrer zur Tür.',['我','跟','老師','去門口']], ['Ich esse mit Xiaomei Rindfleischnudeln.',['我','跟','小美','吃牛肉麵']], ['Ich trinke mit Dazhong schwarzen Tee.',['我','跟','大中','喝紅茶']], ['Ich esse mit meinem Freund Suppe.',['我','跟','朋友','喝湯']], ['Ich gehe mit Mama in die Nähe.',['我','跟','媽媽','去附近']], ['Ich lerne mit Perro.',['我','跟','Perro','學習']], ['Ich spreche mit dem Lehrer Chinesisch.',['我','跟','老師','說中文']]
+];
+const grammar2=[
+ ['Ich esse zusammen mit Perro.',['我','跟','Perro','一起','吃飯']], ['Ich gehe zusammen mit Xiaomei ins Restaurant.',['我','跟','小美','一起','去餐廳']], ['Ich lerne zusammen mit dem Lehrer Chinesisch.',['我','跟','老師','一起','學中文']], ['Ich trinke zusammen mit Xiaoming Tee.',['我','跟','小明','一起','喝茶']], ['Ich esse zusammen mit meinem Freund Teigtaschen.',['我','跟','朋友','一起','吃餃子']], ['Ich mache zusammen mit Dazhong Sport.',['我','跟','大中','一起','運動']], ['Ich esse zusammen mit Mama Abendessen.',['我','跟','媽媽','一起','吃晚飯']], ['Ich gehe zusammen mit Papa nach Hause.',['我','跟','爸爸','一起','回家']], ['Ich bestelle zusammen mit meinem Freund Essen.',['我','跟','朋友','一起','點餐']], ['Ich lese zusammen mit Perro.',['我','跟','Perro','一起','讀書']]
+];
+let mode='all', plan=[], idx=0, correct=0, current=null, answered=false;
+const $=id=>document.getElementById(id); const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+function startGame(m){mode=m; correct=0; idx=0; plan=[]; if(m==='all'||m==='vocab') plan.push(...shuffle(vocab).slice(0,10).map(x=>({type:'vocab',data:x}))); if(m==='all'||m==='grammar') {plan.push(...shuffle(grammar1).slice(0,20).map(x=>({type:'g1',data:x}))); plan.push(...shuffle(grammar2).slice(0,10).map(x=>({type:'g2',data:x})));} $('cover').classList.remove('active'); $('game').classList.add('active'); showQuestion();}
+function showQuestion(){answered=false; $('feedback').textContent=''; $('nextBtn').classList.add('hidden'); $('dropzone').classList.remove('correct','wrong'); if(idx>=plan.length) return endGame(); let item=plan[idx], pct=idx/plan.length*100; $('bar').style.width=pct+'%'; $('countText').textContent=(idx+1)+'/'+plan.length; $('scoreText').textContent=Math.round(correct/plan.length*100); current=item; if(item.type==='vocab') showVocab(item.data); else showGrammar(item);}
+function showVocab(v){$('stageName').textContent='Level 1 · Wortschatz'; $('vocabBox').classList.remove('hidden'); $('grammarBox').classList.add('hidden'); $('hanzi').textContent=v.h; $('pinyin').textContent=v.p; let wrong=shuffle(vocab.filter(x=>x.de!==v.de)).slice(0,3).map(x=>x.de); let options=shuffle([v.de,...wrong]); $('choices').innerHTML=''; options.forEach(op=>{let b=document.createElement('button'); b.className='choice'; b.textContent=op; b.onclick=()=>{if(answered)return; answered=true; if(op===v.de){b.classList.add('correct'); correct++; $('feedback').textContent='Richtig!';} else {b.classList.add('wrong'); [...$('choices').children].find(x=>x.textContent===v.de).classList.add('correct'); $('feedback').textContent='Nicht ganz. Richtige Antwort: '+v.de;} $('nextBtn').classList.remove('hidden')}; $('choices').appendChild(b);});}
+function showGrammar(item){$('stageName').textContent=item.type==='g1'?'Level 2 · Grammatik':'Level 3 · Grammatik mit zusammen'; $('vocabBox').classList.add('hidden'); $('grammarBox').classList.remove('hidden'); $('deSentence').textContent=item.data[0]; buildTiles();}
+function buildTiles(){let ans=current.data[1]; let distractors=['要','很','在','嗎','了','不','今天','晚上','餐廳','水']; let tiles=shuffle([...ans,...shuffle(distractors).slice(0, itemDistractorCount())]); $('dropzone').innerHTML=''; $('bank').innerHTML=''; tiles.forEach((t,i)=>addTile(t,i,$('bank'))); updatePreview();}
+function itemDistractorCount(){return current.type==='g2'?4:3}
+function addTile(text,i,parent){
+  let d=document.createElement('div');
+  d.className='tile';
+  d.draggable=true;
+  d.dataset.word=text;
+  d.id='tile_'+Math.random().toString(36).slice(2);
+  d.innerHTML=renderTileWord(text);
+  d.ondragstart=e=>{e.dataTransfer.setData('id',d.id);};
+  d.onclick=()=>{
+    if(answered)return;
+    if(d.parentElement.id==='bank') $('dropzone').appendChild(d);
+    else $('bank').appendChild(d);
+    updatePreview();
+  };
+  parent.appendChild(d);
+}
+['dropzone','bank'].forEach(id=>{document.addEventListener('DOMContentLoaded',()=>{let z=$(id); z.ondragover=e=>e.preventDefault(); z.ondrop=e=>{e.preventDefault(); let tile=document.getElementById(e.dataTransfer.getData('id')); if(tile){z.appendChild(tile); updatePreview();}};});});
+const pinyinMap={'我':'wǒ','跟':'gēn','Perro':'Perro','老師':'lǎoshī','學中文':'xué Zhōngwén','小美':'Xiǎoměi','去餐廳':'qù cāntīng','小明':'Xiǎomíng','喝茶':'hē chá','朋友':'péngyǒu','吃麵':'chī miàn','大中':'Dàzhōng','見面':'jiànmiàn','媽媽':'māma','吃晚飯':'chī wǎnfàn','爸爸':'bàba','回家':'huíjiā','讀書':'dúshū','運動':'yùndòng','老闆':'lǎobǎn','吃餃子':'chī jiǎozi','喝水':'hē shuǐ','點餐':'diǎncān','去門口':'qù ménkǒu','吃牛肉麵':'chī niúròumiàn','喝紅茶':'hē hóngchá','喝湯':'hē tāng','去附近':'qù fùjìn','學習':'xuéxí','說中文':'shuō Zhōngwén','一起':'yìqǐ','吃飯':'chīfàn','要':'yào','很':'hěn','在':'zài','嗎':'ma','了':'le','不':'bù','今天':'jīntiān','晚上':'wǎnshang','餐廳':'cāntīng','水':'shuǐ'};
+function renderTileWord(text){return '<span class="hz">'+escapeHtml(text)+'</span><small>'+escapeHtml((pinyinMap[text])||text)+'</small>';}
+function renderChineseAnswer(words){return '<span class="cnline">'+words.map(w=>'<span class="cnword"><span class="hz">'+escapeHtml(w)+'</span><span class="py">'+escapeHtml((pinyinMap[w])||w)+'</span></span>').join('')+'</span>';}
+function escapeHtml(str){return String(str).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]||c));}
+function updatePreview(){let words=[...$('dropzone').children].map(x=>x.dataset.word); $('preview').innerHTML=renderChineseAnswer(words);} 
+function resetTiles(){if(answered)return; $('dropzone').classList.remove('correct','wrong'); [...$('dropzone').children].forEach(x=>$('bank').appendChild(x)); updatePreview(); $('feedback').textContent='';}
+function checkGrammar(){
+  if(answered)return;
+  let given=[...$('dropzone').children].map(x=>x.dataset.word);
+  let ans=current.data[1];
+  let ok=given.join('|')===ans.join('|');
+  answered=true;
+  if(ok){
+    correct++;
+    $('dropzone').classList.add('correct');
+    $('feedback').innerHTML='Richtig!<br>'+renderChineseAnswer(ans);
+  }else{
+    $('dropzone').classList.add('wrong');
+    $('feedback').innerHTML='Nicht ganz.<br>Richtige Antwort:<br>'+renderChineseAnswer(ans);
+  }
+  [...document.querySelectorAll('.tile')].forEach(t=>{t.draggable=false; t.style.cursor='default';});
+  $('nextBtn').classList.remove('hidden');
+}
+function nextQuestion(){idx++;showQuestion();}
+function endGame(){ $('bar').style.width='100%'; $('game').classList.remove('active'); $('end').classList.add('active'); let s=Math.round(correct/plan.length*100); $('finalScore').textContent=s+'/100'; $('finalMsg').textContent=s>=90?'Sehr gut, Perro!':s>=70?'Gut gemacht! Noch einmal üben und es wird stabiler.':'Weiter üben! Grammatik: mit jemandem etwas machen / zusammen mit jemandem etwas machen.';}
+</script>
+</body>
+</html>
